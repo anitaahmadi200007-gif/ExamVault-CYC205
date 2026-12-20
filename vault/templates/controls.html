@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="heading">
+    <div>
+      <h1>Security controls</h1>
+      <p>How this local workspace handles staff access and files.</p>
+    </div>
+  </div>
+  <div class="split">
+    {% for symbol,label,detail in [
+      ('key','Sign-in','Argon2id password verification and a six-digit authenticator code. Five failed attempts trigger a five-minute account lock.'),
+      ('clock','Session','HTTPS-only cookies and server-side sessions. Sessions end after 15 minutes of inactivity or eight hours in total.'),
+      ('file','PDF screening','Local YARA rules and structural checks are active. '~('ClamAV is required. A scanner failure blocks the upload.' if clam else 'ClamAV is off. Local rules cannot detect every threat.')),
+      ('lock','File protection','AES-256-GCM protects the PDF. RSA-OAEP wraps its one-use file key. A per-teacher Ed25519 key signs the file record.'),
+      ('people','Release policy','A controller approves one named invigilator in the same course. The server checks permission and time again when releasing the PDF.'),
+      ('shield','Host boundary','The supplied launcher binds to 127.0.0.1 using TLS 1.3. Run tools/check_host.py locally for certificate, listener and firewall evidence.')] %}
+      <section class="box pad">
+        <div class="subhead">
+          {{ icon(symbol) }}
+          <h2>{{ label }}</h2>
+        </div>
+        <p>{{ detail }}</p>
+      </section>
+    {% endfor %}
+  </div>
+  {% if demo %}<div class="notice warn">{{ icon("info") }}Practice credentials and codes appear together in the terminal. Use a personal workspace to demonstrate an independent phone factor.</div>{% endif %}
+{% endblock %}

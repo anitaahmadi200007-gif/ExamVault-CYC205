@@ -1,0 +1,26 @@
+EXAMVAULT   /   CYC-205   /   START HERE
+For classroom practice using fictional data only
+
+1. Extract the whole ZIP into a private local folder. Do not run it inside the ZIP.
+2. Recommended Windows setup: 64-bit Python 3.12 with the Python launcher.
+   Double-click Start-Demo.cmd. The included Windows x64 wheels are used offline.
+3. Keep the console open. It shows temporary practice details for five users.
+   Open https://127.0.0.1:8443 if your browser did not open automatically.
+4. This local server generates its own certificate. If you see a warning, check
+   the address and compare the certificate's SHA-256 fingerprint to the console.
+   Proceed only for your own verified local server. Never install a trusted root.
+5. Sign in with the username teacher. Copy the matching password, then the latest
+   six-digit code from the console. Codes change every 30 seconds.
+6. Choose Seal a paper. Pick samples/Paper-C.pdf. Give it a title. Encrypt & sign.
+7. Sign out. Use controller. Open that paper, choose Noor Ali (invigilator)
+   and Start 30-second demo. This opens a five-minute download window.
+8. Use invigilator for the assigned person, reserve for an unassigned person,
+   and admin for alerts and reports. Use separate browser profiles to switch faster.
+9. Press Ctrl+C in the console when finished. Never distribute the generated
+   var folder, which contains private keys, passwords and database files.
+
+Use Start-Personal.cmd for separate, invitation-only accounts and an authenticator
+app. Use Run-Tests.cmd to run the automated suite on disposable test data.
+
+See README.md and docs for the operating instructions, report and host lab.
+On macOS or Linux, use sh start.sh from the extracted folder with Python 3.12.

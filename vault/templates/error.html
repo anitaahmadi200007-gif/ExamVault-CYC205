@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% macro card() %}<section class="box errorbox"><div class="eyebrow green">{{ icon("lock") }} ExamVault / {{ code }}</div><h1>{{ title }}</h1><p>{{ message }}</p>{% if code==403 and request.endpoint=='papers.download' and user and user.role=='invigilator' %}<a class="btn primary" href="{{ url_for('papers.detail',pid=request.view_args.pid) }}">Return to release {{ icon("arrow") }}</a>{% else %}<a class="btn primary" href="{{ url_for('web.home') }}">Return to workspace {{ icon("arrow") }}</a>{% endif %}</section>{% endmacro %}
+{% block body %}{{ card() }}{% endblock %}
+{% block guest %}<main class="alone">{{ card() }}</main>{% endblock %}

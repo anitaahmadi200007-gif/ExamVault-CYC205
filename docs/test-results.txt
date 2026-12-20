@@ -1,0 +1,38 @@
+test_admin_cannot_disable_self (test_examvault.Workspace.test_admin_cannot_disable_self) ... ok
+test_admin_unlock_and_review (test_examvault.Workspace.test_admin_unlock_and_review) ... ok
+test_audit_chain_reports_modified_row (test_examvault.Workspace.test_audit_chain_reports_modified_row) ... ok
+test_boundary_before_open_at_open_and_at_close (test_examvault.Workspace.test_boundary_before_open_at_open_and_at_close) ... ok
+test_changed_file_or_signature_blocks_release (test_examvault.Workspace.test_changed_file_or_signature_blocks_release) ... ok
+test_changed_title_detected (test_examvault.Workspace.test_changed_title_detected) ... ok
+test_clamav_required_but_missing (test_examvault.Workspace.test_clamav_required_but_missing) ... ok
+test_clamav_simulated_status_handling (test_examvault.Workspace.test_clamav_simulated_status_handling) ... ok
+test_controller_cannot_assign_other_course (test_examvault.Workspace.test_controller_cannot_assign_other_course) ... ok
+test_cookies_and_headers (test_examvault.Workspace.test_cookies_and_headers) ... ok
+test_csv_safety_and_permissions (test_examvault.Workspace.test_csv_safety_and_permissions) ... ok
+test_disable_ends_session (test_examvault.Workspace.test_disable_ends_session) ... ok
+test_expired_invitation (test_examvault.Workspace.test_expired_invitation) ... ok
+test_full_enrolment_including_single_use_invitation (test_examvault.Workspace.test_full_enrolment_including_single_use_invitation) ... ok
+test_harmless_integrity_drill_preserves_original (test_examvault.Workspace.test_harmless_integrity_drill_preserves_original) ... ok
+test_http_and_missing_csrf_rejected (test_examvault.Workspace.test_http_and_missing_csrf_rejected) ... ok
+test_invalid_or_inverted_window (test_examvault.Workspace.test_invalid_or_inverted_window) ... ok
+test_local_copy_comparison (test_examvault.Workspace.test_local_copy_comparison) ... ok
+test_maximum_size (test_examvault.Workspace.test_maximum_size) ... ok
+test_message_practice_and_no_text_in_event (test_examvault.Workspace.test_message_practice_and_no_text_in_event) ... ok
+test_offline_signature_receipt (test_examvault.Workspace.test_offline_signature_receipt) ... ok
+test_passphrase_policy (test_examvault.Workspace.test_passphrase_policy) ... ok
+test_password_alone_cannot_authorise (test_examvault.Workspace.test_password_alone_cannot_authorise) ... ok
+test_real_schedule_and_pkt_conversion (test_examvault.Workspace.test_real_schedule_and_pkt_conversion) ... ok
+test_reject_wrong_format_and_harmless_marker (test_examvault.Workspace.test_reject_wrong_format_and_harmless_marker) ... ok
+test_release_metadata_integrity (test_examvault.Workspace.test_release_metadata_integrity) ... ok
+test_reused_code_declined (test_examvault.Workspace.test_reused_code_declined) ... ok
+test_server_expires_idle_session (test_examvault.Workspace.test_server_expires_idle_session) ... ok
+test_temporary_lock_creates_alert_and_expires (test_examvault.Workspace.test_temporary_lock_creates_alert_and_expires) ... ok
+test_two_uploads_produce_different_ciphertexts (test_examvault.Workspace.test_two_uploads_produce_different_ciphertexts) ... ok
+test_unassigned_invigilator_and_other_roles (test_examvault.Workspace.test_unassigned_invigilator_and_other_roles) ... ok
+test_upload_stores_ciphertext_and_signature (test_examvault.Workspace.test_upload_stores_ciphertext_and_signature) ... ok
+test_withdrawal_takes_immediate_effect (test_examvault.Workspace.test_withdrawal_takes_immediate_effect) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 13.608s
+
+OK

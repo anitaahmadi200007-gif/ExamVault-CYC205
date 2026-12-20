@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="heading"><div><h1>{{ title }}</h1><p>{% if alerts %}{{ alert_count }} awaiting review. Marking an event reviewed keeps it in the record.{% else %}Latest 250 matching events · {{'All staff' if user.role=='admin' else 'Your activity'}} · Pakistan time{% endif %}</p></div>
+  {% if user.role=="admin" %}<form method="post" action="{{ url_for('web.export') }}">{{ csrf() }}<button class="secondary">{{ icon("download") }}Full audit CSV</button></form>{% endif %}</div>
+  <section class="box">{% if not alerts %}<form class="toolbar"><label class="grow"><span class="sr">Search events</span><input name="q"
+                                                                                                                                type="search"
+                                                                                                                                placeholder="Search events, paper IDs or usernames"
+                                                                                                                                value="{{ query }}"></label><button class="secondary">{{ icon('search', 17) }}Search</button></form>{% endif %}
+    {% for e in events %}<div class="logline"><div><small>#{{ e.id }} · {{ e.created|pkt("%d %b %Y, %H:%M:%S") }}</small><strong>{{ e.actor }}</strong></div>
+      <div><strong>{{ e.action }}</strong><small>{{ e.detail }}</small></div>
+      {% if alerts and not e.reviewed %}<form method="post" action="{{ url_for('web.review',eid=e.id) }}">{{ csrf() }}<button class="secondary mini">Mark reviewed</button></form>
+{% elif alerts %}<small>Reviewed by {{ e.reviewer }}<br>{{ e.reviewed|pkt }}</small>{% else %}{{ status(e.level|title) }}{% endif %}</div>
+{% else %}<div class="empty">{{ icon('shield', 29) }}<p>{{'No security alerts recorded.' if alerts else 'No matching events.'}}</p></div>{% endfor %}</section>
+{% endblock %}

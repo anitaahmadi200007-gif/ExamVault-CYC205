@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="heading">
+    <div>
+      <h1>People & access</h1>
+      <p>Invitations last 24 hours. Reissuing one cancels the old code.</p>
+    </div>
+  </div>
+  {% if token %}<div class="notice ok"><div><strong>Share this one-time invitation privately.</strong><code class="digest">{{ token }}</code>It will not be shown again after you leave this page.</div></div>{% endif %}
+  <div class="split people">
+    <div class="stack">
+      <section class="box">
+        <div class="boxhead">
+          <h2>Staff accounts</h2>
+          <small>{{ accounts|length }} total</small>
+        </div>
+        {% for a in accounts %}<div class="person"><div class="item"><span class="avatar">{{ a.name[0] }}</span><div><strong>{{ a.name }}</strong> <small>{{ a.handle }} · {{ roles[a.role] }} · {{'All' if a.course=='*' else a.course}}</small></div></div>
+          {% if a.id==user.id %}<small>You</small>{% else %}<div class="actions">
+            {% if a.until and a.until>ts %}<form method="post"
+                                                 action="{{ url_for('auth.change',uid=a.id,action='unlock') }}">{{ csrf() }}<button class="secondary mini">Unlock</button></form>{% endif %}
+            <form method="post"
+                  action="{{ url_for('auth.change',uid=a.id,action='disable' if a.active else 'enable') }}"
+                  data-confirm="Change account access? Existing sessions will end.">{{ csrf() }}<button class="{{'danger' if a.active else 'secondary'}} mini">{{'Disable' if a.active else 'Enable'}}</button></form></div>{% endif %}</div>{% endfor %}</section>
+    {% if invitations %}<section class="box"><div class="boxhead"><h2>Pending invitations</h2></div>
+      {% for a in invitations %}<div class="person"><div><strong>{{ a.name }} · {{ a.handle }}</strong><small>{{ roles[a.role] }} · expires {{ a.expires|pkt }} PKT</small></div><form method="post" action="{{ url_for('auth.withdraw',handle=a.handle) }}">{{ csrf() }}<button class="danger mini">Withdraw</button></form></div>{% endfor %}</section>{% endif %}
+  </div>
+  <form class="box pad stack" method="post">
+    {{ csrf() }}
+    <h2>Invite a colleague</h2>
+    <label>
+      Full name<input name="name" required minlength="2" maxlength="60">
+    </label>
+    <label>
+      Username<input name="handle"
+                     required
+                     minlength="3"
+                     maxlength="30"
+                     placeholder="e.g. examiner.1"><small>Start with a letter. Use a–z, digits, dot, dash or underscore.</small>
+    </label>
+    <label>Role<select name="role">{% for v,label in roles.items() %}<option value="{{ v }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>
+      Course code<input name="course" value="CYC-205" maxlength="11"><small>Teachers and invigilators have one course. Controllers and administrators work across courses.</small>
+    </label>
+    <button class="primary">{{ icon('plus', 18) }}Create invitation</button>
+  </form>
+</div>
+{% endblock %}

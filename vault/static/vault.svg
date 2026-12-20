@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" fill="none">
+<defs>
+<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a6f9da"/><stop offset="1" stop-color="#3d9c93"/></linearGradient>
+<linearGradient id="door" x2=".75" y2="1"><stop stop-color="#295c5c"/><stop offset="1" stop-color="#0b3236"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#2ce3b1" stop-opacity=".3"/><stop offset="1" stop-color="#20b793" stop-opacity="0"/></radialGradient>
+<path id="arm" d="M-5-23v-33q5-8 10 0v33" fill="url(#edge)" stroke="#9ff6d3"/>
+</defs>
+<circle cx="200" cy="165" r="165" fill="url(#halo)"/>
+<g stroke="#91f2d8" opacity=".45" stroke-width=".85">
+<circle cx="200" cy="165" r="149" stroke-dasharray="2 6"/>
+<circle cx="200" cy="165" r="130"/><circle cx="200" cy="165" r="124" stroke-width="5" stroke-dasharray="1 7"/>
+<path d="M8 166h70m251 0h63M200 10v33m0 244v33M47 69h36l43 43M23 257h58l47-47M352 253h-42l-42-42m114-138h-64l-50 50"/>
+</g>
+<g fill="#93f6d3"><circle cx="47" cy="69" r="3"/><circle cx="23" cy="257" r="3"/><circle cx="352" cy="253" r="3"/><circle cx="382" cy="73" r="3"/><circle cx="330" cy="165" r="4"/><circle cx="200" cy="16" r="3"/><circle cx="200" cy="314" r="3"/></g>
+<g transform="translate(200 165)">
+<circle r="112" stroke="#8ce5c7" stroke-width="1.3" fill="#113a3f"/><circle r="103" stroke="#164549" stroke-width="6"/>
+<circle r="97" stroke="url(#edge)" stroke-width="4" fill="url(#door)"/>
+<circle r="84" stroke="#6fbba9" stroke-width="1.5" stroke-dasharray="3 12.08"/>
+<circle r="71" stroke="#133d42" stroke-width="8"/><circle r="74" stroke="#66bdac"/>
+<circle r="54" fill="#0b3033" stroke-width="1.5" stroke="#356965"/>
+<circle r="44" stroke="#63aa9f"/>
+<g transform="rotate(15)"><use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/></g>
+<circle r="30" fill="#103b3f" stroke="#8be7cc" stroke-width="2"/><circle r="23" fill="url(#edge)"/>
+<path fill="#0c3a41" d="M-4 0a7 7 0 1 1 8 0l2 11H-6z"/>
+</g></svg>

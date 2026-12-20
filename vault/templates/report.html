@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="heading">
+    <div>
+      <h1>Security report</h1>
+      <p>ExamVault · {{ ts|pkt("%d %b %Y, %H:%M:%S") }} PKT · {{'Practice' if demo else 'Personal'}}</p>
+    </div>
+    <div class="actions noprint">
+      <button data-print class="secondary">Print / PDF</button>
+      <form method="post" action="{{ url_for('web.export') }}">
+        {{ csrf() }}<button class="primary">Audit CSV {{ icon('download', 17) }}</button>
+      </form>
+    </div>
+  </div>
+  <div class="notice {{'ok' if chain[0] else 'error'}}">
+    {{ icon("shield") }}
+    <div>
+      <strong>{{'Audit chain verified · '~chain[1]~' entries' if chain[0] else 'Audit chain mismatch at event '~chain[1]}}</strong>
+      <small>{{ alert_count }} alerts await review. Internal checks cannot prove that the latest entries were never deleted.</small>
+    </div>
+  </div>
+  <div class="split"><section class="box pad"><h2>Event counts</h2><dl>{% for x in stats %}<dt>{{ x.action }}</dt><dd>{{ x.n }}</dd>{% endfor %}</dl></section>
+    <section class="box pad"><h2>Staff & latest awareness score</h2><dl>{% for a in accounts %}<dt>{{ a.name }}<small>{{ roles[a.role] }} · {{'Active' if a.active else 'Disabled'}}</small></dt><dd>{{(a.score|string~' / '~total) if a.score!=none else 'Not taken'}}</dd>{% endfor %}</dl></section></div>
+  <section class="box space">
+    <div class="boxhead">
+      <h2>Release register</h2>
+    </div>
+    {{ table(papers) }}
+  </section>
+{% endblock %}

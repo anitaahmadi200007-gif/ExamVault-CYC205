@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block guest %}
+  <div class="signin">
+    <section class="intro">
+      {{ brand() }}
+      <div class="feature">
+        <div class="eyebrow">Examination security &nbsp; / &nbsp; CYC-205</div>
+        <h1>
+          Seal the paper.
+          <br>
+          <em>Set the time.</em>
+        </h1>
+        <p>One signed original. One assigned invigilator. A release window you control.</p>
+      </div>
+      <div class="graphic">
+        <img src="{{ url_for('static',filename='vault.svg') }}"
+             alt=""
+             width="380"
+             height="308">
+      </div>
+      <div class="strip"><span>{{ icon('lock', 16) }} Encrypt</span><span>{{ icon('check', 16) }} Approve</span><span>{{ icon('clock', 16) }} Release</span></div>
+    </section>
+    <section class="entry">
+      <div class="access">
+        <div class="eyebrow green">{{ icon("shield") }} {{'Practice workspace' if demo else 'Personal workspace'}}</div>
+        <h1>{{{'login':'Staff sign in','otp':'Verify your code','activate':'Activate account','enrol':'Set up two steps'}[mode]}}</h1>
+        <p>{{ {'login':'Enter your username and password to continue.','otp':'Enter the six digits for ' ~ session.get('pending', '') ~ '. Each code can be used once.','activate':'Enter the private invitation given to you by your administrator.','enrol':'Scan the QR code with an authenticator app. Keep the setup key private.'}[mode]}}</p>
+        {{ feedback() }}
+        {% if error %}<div role="alert" class="notice error">{{ error }}</div>{% endif %}
+        <form method="post" class="stack">
+          {{ csrf() }}
+          {% if mode=="login" %}
+            <label>
+              Username<input name="handle"
+                             placeholder="Staff username"
+                             maxlength="30"
+                             autocomplete="username"
+                             required
+                             autofocus>
+            </label>
+            <label>
+              Password<span class="field"><input type="password"
+                                                 name="password"
+                                                 placeholder="Enter password"
+                                                 maxlength="128"
+                                                 autocomplete="current-password"
+                                                 required><button aria-label="Show password" type="button" data-show>{{ icon("eye") }}</button>
+              </span>
+            </label>
+          {% elif mode=="activate" %}<label>Invitation code<input name="token"
+                                                                  autocomplete="off"
+                                                                  required
+                                                                  autofocus></label>
+          {% elif mode=="enrol" %}
+            <div class="enrol">
+              <img src="data:image/svg+xml;base64,{{ qr }}"
+                   alt="Authenticator setup code"
+                   width="158"
+                   height="158">
+              <div>
+                <strong>{{ inv.handle }}</strong><small>{{ roles[inv.role] }}</small>
+                <details>
+                  <summary>Manual key</summary>
+                  <code>{{ secret }}</code>
+                </details>
+              </div>
+            </div>
+            <label>
+              New password<input name="password"
+                                 type="password"
+                                 autocomplete="new-password"
+                                 minlength="14"
+                                 maxlength="128"
+                                 required><small>14–128 characters, at least seven different characters. Avoid your username and common sequences.</small>
+            </label>
+            <label>
+              Repeat password<input name="confirm" type="password" autocomplete="new-password" required>
+            </label>
+          {% endif %}
+          {% if mode in ["enrol","otp"] %}<label>One-time code<input class="digits"
+                                                                     inputmode="numeric"
+                                                                     pattern="[0-9]{6}"
+                                                                     autocomplete="one-time-code"
+                                                                     maxlength="6"
+                                                                     name="code"
+                                                                     placeholder="000000"
+                                                                     required
+                                                                     {% if mode=='otp' %}autofocus{% endif %}></label>{% endif %}
+          <button class="primary">{{{'login':'Continue','otp':'Verify & sign in','activate':'Check invitation','enrol':'Activate account'}[mode]}}{{ icon('arrow', 18) }}</button>
+        </form>
+        {% if demo and mode in ["login","otp"] %}<div class="notice">{{ icon('info', 19) }}<div><strong>Classroom demo</strong><small>Use the practice details in the server window. A new code appears every 30 seconds.</small></div></div>{% endif %}
+        <p class="centred small">{% if mode=="login" %}Have an invitation? <a href="{{ url_for('auth.activate') }}">Activate account</a>{% else %}<a href="{{ url_for('auth.login') }}">Back to sign in</a>{% endif %}</p>
+      </div>
+    </section>
+  </div>
+{% endblock %}

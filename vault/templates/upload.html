@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="heading">
+    <div>
+      <h1>Seal a paper</h1>
+      <p>The controller will see the title and release details. Keep questions out of the title.</p>
+    </div>
+  </div>
+  <div class="split">
+    <form class="box pad stack" method="post" enctype="multipart/form-data">
+      {{ csrf() }}
+      <h2>Paper details</h2>
+      <label>
+        Course<input value="{{ user.course }}" readonly>
+      </label>
+      <label>
+        Title<input name="title"
+                    required
+                    minlength="3"
+                    maxlength="100"
+                    placeholder="e.g. File integrity · Paper C"
+                    value="{{ request.form.get('title', '') }}">
+      </label>
+      <label class="drop">
+        {{ icon('upload', 29) }}<strong>Choose a PDF or drop it here</strong><small>One file · 5 MiB maximum · 1–100 pages</small>
+        <input type="file" name="paper" accept=".pdf,application/pdf" required>
+        <span data-filename></span>
+      </label>
+      <button class="primary">{{ icon("lock") }}Encrypt & sign</button>
+    </form>
+    <section class="box pad">
+      <h2>Before release</h2>
+      <ol class="steps">
+        <li>
+          <strong>Screen the file</strong>
+          <p>Check the PDF structure and apply local YARA rules. {{'ClamAV is required.' if clam else 'ClamAV is off.'}}</p>
+        </li>
+        <li>
+          <strong>Seal the original</strong>
+          <p>Encrypt the PDF and sign its details with your server-held signing key.</p>
+        </li>
+        <li>
+          <strong>Await approval</strong>
+          <p>The controller chooses a named invigilator and an access window.</p>
+        </li>
+      </ol>
+      {% if demo %}<div class="notice">Use Paper-C.pdf from the samples folder. Blocked-Training.pdf contains a harmless rejection marker.</div>{% endif %}</section></div>
+{% endblock %}

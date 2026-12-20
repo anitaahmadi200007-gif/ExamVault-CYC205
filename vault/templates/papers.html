@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="heading">
+    <div>
+      <h1>Paper vault</h1>
+      <p>View release windows and check signed originals.</p>
+    </div>
+  {% if user.role=="teacher" %}<a class="btn primary"
+                                  href="{{ url_for('papers.upload') }}">{{ icon("plus") }}Seal a paper</a>{% endif %}</div>
+  <section class="box">
+    <form class="toolbar">
+      <label class="grow">
+        <span class="sr">Search</span><input type="search"
+                                             name="q"
+                                             value="{{ query }}"
+                                             placeholder="Find a title, course or teacher">
+      </label>
+      <label><span class="sr">Release status</span><select name="state">{% for v in ['All','Pending','Scheduled','Open','Closed','Suspended','Blocked'] %}<option value="{{ v }}" {{'selected' if v==chosen}}>{{ v if v!='All' else 'All statuses' }}</option>{% endfor %}</select></label>
+      <button class="secondary">{{ icon('search', 17) }}Filter</button>{% if query or chosen!="All" %}<a href="{{ url_for('papers.index') }}">Clear</a>{% endif %}</form>
+    {{ table(papers,'No papers found for this account and filter.') }}
+  </section>
+{% endblock %}

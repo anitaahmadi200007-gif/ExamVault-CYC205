@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="heading">
+    <div>
+      <div class="eyebrow green">{{ roles[user.role] }} {{' / '~user.course if user.course!='*' else '/ All courses'}}</div>
+      <h1>Welcome, {{ user.name.split()[0] }}.</h1>
+    </div>
+  {% if user.role=="teacher" %}<a class="btn primary"
+                                  href="{{ url_for('papers.upload') }}">{{ icon("plus") }}Seal a paper</a>
+{% elif user.role=="admin" %}<a class="btn primary"
+                                href="{{ url_for('auth.people') }}">{{ icon("people") }}Manage people</a>
+{% else %}<a class="btn primary"
+             href="{{ url_for('papers.index') }}">{{ icon("papers") }}Paper vault</a>{% endif %}</div>
+{% set featured = first if user.role=='controller' and first else nextpaper %}
+<section class="hero">
+  <div>
+  {% if featured %}<div class="eyebrow"><i></i>{{'Review required' if featured.status=='Pending' else 'Release in progress' if featured.status=='Open' else 'Next release'}} &nbsp; / &nbsp; {{ featured.course }}</div>
+  <h2>{{ featured.title }}</h2>
+  {% if featured.opens %}<p>{{'Closes' if featured.status=='Open' else 'Opens'}} {{ (featured.closes if featured.status=='Open' else featured.opens)|pkt("%d %b %Y at %H:%M:%S") }} PKT</p>
+  {% else %}<p>Verify the signed paper, choose an invigilator and set a time.</p>{% endif %}
+  <a href="{{ url_for('papers.detail',pid=featured.id) }}">{{'Review paper' if featured.status=='Pending' else 'View release'}} {{ icon('arrow', 17) }}</a>
+{% else %}<div class="eyebrow">{{ icon('shield', 17) }}Vault status</div><h2>{{'Ready for your first paper' if total==0 and user.role=='teacher' else 'No upcoming releases'}}</h2><p>{{'Add a PDF to begin the review process.' if user.role=='teacher' else 'Assigned release windows will appear here.'}}</p><a href="{{ url_for('papers.index') }}">View paper vault {{ icon('arrow', 17) }}</a>{% endif %}
+</div>
+<img src="{{ url_for('static',filename='vault.svg') }}"
+     width="320"
+     height="252"
+     alt="">
+</section>
+<div class="metrics">
+  {% for name,value,symbol,filter in [('Total papers',total,'papers','All'),('Pending review',pending,'clock','Pending'),('Scheduled',scheduled,'calendar','Scheduled'),('Open now',opened,'unlock','Open')] %}
+    <a class="box metric"
+       href="{{ url_for('papers.index',state=filter) }}"><span class="tile t{{ loop.index }}">{{ icon(symbol,21) }}</span>
+      <div><small>{{ name }}</small><b>{{ value }}</b></div>
+    </a>
+  {% endfor %}
+</div>
+<div class="dash">
+  <section class="box">
+    <div class="boxhead">
+      <h2>Recent papers</h2>
+      <a href="{{ url_for('papers.index') }}">View all {{ icon('arrow', 15) }}</a>
+    </div>
+    {{ table(papers,'No papers yet. Approved assignments appear here automatically.') }}
+  </section>
+  <section class="box">
+    <div class="boxhead">
+      <h2>Activity</h2>
+      <a href="{{ url_for('web.activity') }}">Log {{ icon('arrow', 15) }}</a>
+    </div>
+    <div class="feed">
+      {% for e in events %}<div class="event {{ e.level }}"><i></i><div><strong>{{ e.action }}</strong><small>{{ e.actor }} · {{ e.created|pkt("%d %b, %H:%M") }}</small></div></div>{% endfor %}</div></section></div>
+{% endblock %}

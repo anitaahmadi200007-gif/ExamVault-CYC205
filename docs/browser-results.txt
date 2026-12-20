@@ -1,0 +1,34 @@
+Using disposable data. Existing accounts are left alone.
+TLSv1.3 TLS_AES_256_GCM_SHA384
+01-signin https://127.0.0.1:8443/login Staff access · ExamVault
+02-teacher https://127.0.0.1:8443/ Overview · ExamVault
+03-upload https://127.0.0.1:8443/upload Seal a paper · ExamVault
+04-block https://127.0.0.1:8443/upload Seal a paper · ExamVault
+05-detail https://127.0.0.1:8443/paper/e18390a868a95c06 Paper details · ExamVault
+06-verified https://127.0.0.1:8443/paper/e18390a868a95c06 Paper details · ExamVault
+07-controller https://127.0.0.1:8443/paper/e18390a868a95c06 Paper details · ExamVault
+08-approved https://127.0.0.1:8443/paper/e18390a868a95c06 Paper details · ExamVault
+09-countdown https://127.0.0.1:8443/paper/e18390a868a95c06 Paper details · ExamVault
+10-denied https://127.0.0.1:8443/paper/e18390a868a95c06/download Access denied · ExamVault
+11-other https://127.0.0.1:8443/paper/e18390a868a95c06 Unavailable · ExamVault
+12-alerts https://127.0.0.1:8443/alerts Security alerts · ExamVault
+12-people https://127.0.0.1:8443/people People & access · ExamVault
+12-activity https://127.0.0.1:8443/activity Activity log · ExamVault
+12-report https://127.0.0.1:8443/report Security report · ExamVault
+12-controls https://127.0.0.1:8443/controls Security controls · ExamVault
+12-awareness https://127.0.0.1:8443/awareness Phishing awareness · ExamVault
+13-quiz https://127.0.0.1:8443/awareness#analyse Phishing awareness · ExamVault
+14-admin https://127.0.0.1:8443/ Overview · ExamVault
+15-mobile-overview https://127.0.0.1:8443/ Overview · ExamVault
+15-mobile-papers https://127.0.0.1:8443/papers Paper vault · ExamVault
+15-mobile-report https://127.0.0.1:8443/report Security report · ExamVault
+15-mobile-alerts https://127.0.0.1:8443/alerts Security alerts · ExamVault
+15-mobile-people https://127.0.0.1:8443/people People & access · ExamVault
+15-mobile-awareness https://127.0.0.1:8443/awareness Phishing awareness · ExamVault
+16-open https://127.0.0.1:8443/paper/e18390a868a95c06 Paper details · ExamVault
+Downloaded SHA-256 2ad8fe832bbe130d7382c24c9d4b6f16292f70503943c34b783b274614ae4381
+17-report https://127.0.0.1:8443/report Security report · ExamVault
+18-reviewed https://127.0.0.1:8443/alerts Security alerts · ExamVault
+PASS: four-role browser workflow, two refusals, exact file, audit export, withdrawal, mobile checks.
+Personal enrolment, QR rendering and TOTP passed for Administrator
+Personal enrolment, QR rendering and TOTP passed for Teacher

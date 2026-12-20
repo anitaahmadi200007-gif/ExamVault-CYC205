@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block body %}
+  <a class="back" href="{{ url_for('papers.index') }}">‹ &nbsp; All papers</a>
+  <div class="heading">
+    <div>
+      <div class="eyebrow green">{{ p.course }} &nbsp;/&nbsp; {{ p.id }}</div>
+      <h1>{{ p.title }}</h1>
+    </div>
+    {{ status(p.status) }}
+  </div>
+  <div class="split">
+    <div class="stack">
+      <section class="box pad">
+        <div class="subhead">
+          {{ icon('clock', 22) }}
+          <h2>Release window</h2>
+        </div>
+        {% if p.paper %}
+          {% if p.status in ["Open","Scheduled"] %}<div class="count"><div class="eyebrow">{{'Time remaining' if p.status=='Open' else 'Opens in'}}</div><b data-countdown="{{ p.closes if p.status=='Open' else p.opens }}">—</b><small>Server time · Pakistan (UTC+5)</small></div>{% endif %}
+          <dl>
+            <dt>Opens</dt>
+            <dd>
+              {{ p.opens|pkt("%d %b %Y, %H:%M:%S") }} PKT
+            </dd>
+            <dt>Closes</dt>
+            <dd>
+              {{ p.closes|pkt("%d %b %Y, %H:%M:%S") }} PKT
+            </dd>
+            <dt>Assigned to</dt>
+            <dd>
+              {{ p.invigilator }}
+            </dd>
+            <dt>Approved by</dt>
+            <dd>
+              {{ p.approver }}
+            </dd>
+          </dl>
+          {% if p.status=="Blocked" %}<div class="notice error">The release authorisation could not be verified. No download is permitted.</div>{% endif %}
+          {% if p.status=="Suspended" %}<div class="notice warn">An account is disabled or the course has changed.</div>{% endif %}
+          {% if user.role=="controller" %}<form method="post"
+                                                action="{{ url_for('papers.withdraw',pid=p.id) }}"
+                                                data-confirm="Withdraw this release now?">{{ csrf() }}<button class="danger">Withdraw release</button></form>{% endif %}
+          {% if user.role=="invigilator" %}
+            <form method="post" action="{{ url_for('papers.download',pid=p.id) }}">
+              {{ csrf() }}
+            {% if p.status=="Open" %}<button class="primary wide">{{ icon("download") }}Download verified PDF</button>
+        {% else %}<button class="secondary wide">{{ icon("lock") }}Check download permission</button><small>Every request outside the window is refused and logged.</small>{% endif %}</form>
+      {% endif %}
+{% elif user.role=="controller" %}
+  <p>Set the window in Pakistan time. Approval verifies the stored paper first.</p>
+  {% if people %}<form class="stack"
+                       method="post"
+                       action="{{ url_for('papers.schedule',pid=p.id) }}">{{ csrf() }}
+    <label>Invigilator · {{ p.course }}<select name="recipient" required><option value="">Choose an invigilator</option>{% for u in people %}<option value="{{ u.id }}">{{ u.name }} ({{ u.handle }})</option>{% endfor %}</select></label>
+    <div class="twin">
+      <label>
+        Opens · PKT<input name="start" type="datetime-local" required value="{{ start }}">
+      </label>
+      <label>
+        Closes · PKT<input name="end" type="datetime-local" required value="{{ end }}">
+      </label>
+    </div>
+    <button name="mode" value="scheduled" class="primary">{{ icon("calendar") }}Approve schedule</button>
+    {% if demo %}<div class="drill"><strong>Short classroom demonstration</strong><p>Use the selected invigilator and replace the dates above with a five-minute window starting in 30 seconds.</p>
+      <button name="mode"
+              value="practice"
+              class="secondary"
+              formnovalidate>{{ icon('clock', 17) }}Start 30-second demo</button></div>{% endif %}
+  </form>{% else %}<div class="notice warn">An administrator needs to invite an invigilator for this course.</div>{% endif %}
+{% else %}<p>A controller must assign a named invigilator and approve a release window.</p>{% endif %}
+</section>
+<section class="box pad">
+  <div class="subhead">
+    {{ icon("file") }}
+    <h2>Signed record</h2>
+  </div>
+  <dl>
+    <dt>Teacher</dt>
+    <dd>
+      {{ p.teacher }}
+    </dd>
+    <dt>Sealed</dt>
+    <dd>
+      {{ p.created|pkt }} PKT
+    </dd>
+    <dt>Original</dt>
+    <dd>
+      {{ p.pages }} page{{'s' if p.pages!=1}} · {{ '{:,}'.format(p.size) }} bytes
+    </dd>
+    <dt>Upload checks</dt>
+    <dd>
+      {{ p.scan }}
+    </dd>
+  </dl>
+  <small>SHA-256 of original PDF</small><code class="digest">{{ p.digest }}</code>
+  <details>
+    <summary>Signing receipt &amp; public key</summary>
+    <small>Teacher key fingerprint · SHA-256</small>
+    <code class="digest">{{ p.fingerprint }}</code>
+    <form method="post" action="{{ url_for('papers.receipt',pid=p.id) }}">
+      {{ csrf() }}
+      <button class="link">{{ icon('download', 17) }}Download signing receipt</button>
+      <small>Use the JSON receipt and a separately confirmed fingerprint to check a PDF offline.</small>
+    </form>
+  </details>
+  {% if user.role=="teacher" %}<form method="post" action="{{ url_for('papers.encrypted',pid=p.id) }}">{{ csrf() }}<button class="link">{{ icon('download', 17) }}Export ciphertext sample</button><small>Nonce and encrypted data only. This file is not a backup.</small></form>{% endif %}
+</section>
+</div>
+<div class="stack">
+  <section class="box pad">
+    <div class="subhead">
+      {{ icon("shield") }}
+      <h2>Integrity checks</h2>
+    </div>
+    <p>Verify the teacher’s signature, authenticated encryption and original digest without displaying the paper.</p>
+    <form method="post"
+          action="{{ url_for('papers.verify',pid=p.id) }}"
+          class="stack">
+      {{ csrf() }}
+      <button class="primary" name="check" value="stored">{{ icon("check") }}Verify stored paper</button>
+      <button class="secondary" name="check" value="exercise">Test an altered copy</button>
+    </form>
+    <small>The drill changes one byte in memory. Your stored paper stays intact.</small>
+    <hr>
+    <h3>Compare a local PDF</h3>
+    <p>Check a copy against the signed digest. The copy is discarded after comparison.</p>
+    <form method="post"
+          enctype="multipart/form-data"
+          action="{{ url_for('papers.verify',pid=p.id) }}"
+          class="stack">
+      {{ csrf() }}
+      <label>
+        PDF copy<input type="file"
+                       name="copy"
+                       accept=".pdf"
+                       required></label><button class="secondary"
+                                                name="check"
+                                                value="copy">Compare copy</button>
+    </form>
+  </section>
+  {% if user.role!="invigilator" %}<div class="notice compact">{{ icon("lock") }}<div>Only the assigned invigilator can download a readable PDF during its open window.</div></div>{% endif %}</div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{
+  "workspace": "practice",
+  "observed_utc": "2026-12-20T04:57:52.066310+00:00",
+  "port": 8443,
+  "local_bindings": [
+    "127.0.0.1"
+  ],
+  "loopback_only": true,
+  "tls_version": "TLSv1.3",
+  "cipher": "TLS_AES_256_GCM_SHA384",
+  "certificate_sha256": "f140ac285530e6e89487bc4b7bbaaed2ea9ea2409f8d9f98ad0139f690749ff3",
+  "certificate_matches_file": true,
+  "windows_firewall": "Windows Defender Firewall profiles are available on Windows only.",
+  "unix_modes": {
+    "practice": "0o700",
+    "vault.db": "0o600",
+    "master.key": "0o600",
+    "wrapping.pem": "0o600",
+    "localhost.key": "0o600"
+  }
+}

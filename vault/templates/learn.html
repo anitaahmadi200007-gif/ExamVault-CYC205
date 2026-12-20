@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="heading">
+    <div>
+      <div class="eyebrow green">Staff practice</div>
+      <h1>Spot the warning signs</h1>
+      <p>Five fictional messages. Decide whether to report each one.</p>
+    </div>
+  {% if best!=none %}<span class="badge open">Best {{ best }} / {{ cases|length }}</span>{% endif %}</div>
+  <div class="split">
+    <form class="box pad stack" method="post">
+      {{ csrf() }}
+      {% if results %}<div class="notice ok"><strong>Score {{ results|sum }} / {{ cases|length }} · Review your answers below.</strong></div>{% endif %}
+      {% for title,message,right,reason in cases %}
+        {% set n = loop.index0 %}
+        <fieldset>
+          <legend>{{ loop.index }} &nbsp; {{ title }}</legend>
+          <p>{{ message }}</p>
+          <div class="actions">{% for v,label in [('report','Report it'),('routine','Routine')] %}<label class="choice"><input type="radio"
+                                                                                                                               value="{{ v }}"
+                                                                                                                               name="q{{ n }}"
+                                                                                                                               required
+                                                                                                                               {{ 'checked' if request.form.get('q'~n)==v}}>{{ label }}</label>{% endfor %}</div>
+          {% if results %}<div class="notice {{'ok' if results[n] else 'warn'}}">{{'Correct.' if results[n] else 'Review.'}} {{ reason }}</div>{% endif %}</fieldset>{% endfor %}
+        <button class="primary">Check my answers {{ icon("arrow") }}</button>
+      </form>
+      <section class="box pad" id="analyse">
+        <div class="subhead">
+          {{ icon("flag") }}
+          <h2>Message check</h2>
+        </div>
+        <p>Use fictional text only. The local checker looks for language patterns. It never opens links or saves the message.</p>
+        <form method="post" action="#analyse" class="stack">
+          {{ csrf() }}<label>Practice text<textarea name="message"
+                                                    maxlength="4000"
+                                                    rows="6"
+                                                    placeholder="Example: Urgent! Send your verification code."
+                                                    required></textarea></label><button class="secondary" name="mode" value="analyse">Check for cues</button>
+        </form>
+        {% if flags!=none %}<div class="notice {{'warn' if flags else ''}}"><div><strong>{{ flags|length }} cues found</strong>{% for f in flags %}<p>{{ f }}</p>{% endfor %}<p>No result guarantees safety. Confirm requests using a known contact.</p></div></div>{% endif %}
+      </section>
+    </div>
+{% endblock %}
