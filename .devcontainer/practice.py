@@ -14,26 +14,57 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import pyotp
+from flask import g, request, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.serving import make_server
 
 from run import Quiet
 from vault import create_app
+from vault.auth import limited
 from vault.crypto import local_tls
-from vault.demo import seed
+from vault.demo import DEMO_USERS, seed
+from vault.store import now, one
 
 DATA = ROOT / "var" / "codespaces"
 PORT = 8443
 LOCAL = "127.0.0.1"
 
 
-def serve(host):
-    app = create_app(DATA, DEMO=True, TRUSTED_HOSTS=[host, LOCAL, "localhost"])
+def practice_app(host, directory=DATA):
+    app = create_app(directory, DEMO=True, CODESPACES_DEMO=True,
+                     TRUSTED_HOSTS=[host, LOCAL, "localhost"])
     # GitHub may pass the browser's original host in the last forwarded hop.
     # Keep the exact host allowlist, TLS, secure cookies and CSRF checks.
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=0, x_proto=0, x_host=1)
     with app.app_context():
-        seed(DATA)
+        cards = seed(directory)
+        # Only the original five fictional accounts have a classroom display.
+        samples = {name: pyotp.TOTP(cards[name]["secret"]) for name, _, _ in DEMO_USERS}
+
+    @app.context_processor
+    def classroom():
+        if not app.config["DEMO"] or g.get("user") or request.endpoint != "auth.otp":
+            return {}
+        handle = session.get("pending")
+        stamp = now()
+        deadline = session.get("deadline", 0)
+        if handle not in samples or stamp >= deadline or limited(handle):
+            return {}
+        user = one("SELECT last_step FROM accounts WHERE handle=? AND active=1", handle)
+        if user is None:
+            return {}
+        # The existing password challenge and one-use check still govern sign-in.
+        step = stamp // 30
+        return {
+            "practice_code": samples[handle].at(stamp) if step > user["last_step"] else "",
+            "refresh_in": min(30 - stamp % 30, deadline - stamp),
+        }
+
+    return app
+
+
+def serve(host):
+    app = practice_app(host)
     cert, key, _ = local_tls(DATA)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_3
@@ -106,7 +137,7 @@ def main():
     ensure_running(host)
     print(f"ExamVault is ready. Open https://{host} in a separate browser tab.")
     if mode == "panel" and sys.stdout.isatty():
-        # Keep the sample passwords and codes out of logs and HTTP responses.
+        # Only print the full table in an interactive practice terminal.
         cards = json.loads((DATA / "practice.json").read_text(encoding="utf-8"))
         try:
             panel(cards)

@@ -24,9 +24,30 @@
       <div class="access">
         <div class="eyebrow green">{{ icon("shield") }} {{'Practice workspace' if demo else 'Personal workspace'}}</div>
         <h1>{{{'login':'Staff sign in','otp':'Verify your code','activate':'Activate account','enrol':'Set up two steps'}[mode]}}</h1>
-        <p>{{ {'login':'Enter your username and password to continue.','otp':'Enter the six digits for ' ~ session.get('pending', '') ~ '. Each code can be used once.','activate':'Enter the private invitation given to you by your administrator.','enrol':'Scan the QR code with an authenticator app. Keep the setup key private.'}[mode]}}</p>
+        {% set show_code = demo and mode == 'otp' and practice_code is defined %}
+        {% if show_code %}
+          <p>Signing in as <strong>{{ session.pending }}</strong>. Select <strong>Use code</strong> to fill in the six digits below.</p>
+        {% else %}
+          <p>{{ {'login':'Enter your username and password to continue.','otp':'Enter the six digits for ' ~ session.get('pending', '') ~ '. Each code can be used once.','activate':'Enter the private invitation given to you by your administrator.','enrol':'Scan the QR code with an authenticator app. Keep the setup key private.'}[mode]}}</p>
+        {% endif %}
         {{ feedback() }}
         {% if error %}<div role="alert" class="notice error">{{ error }}</div>{% endif %}
+        {% if show_code %}
+          <section class="practice-card" aria-label="Practice code"
+                   data-account="{{ session.pending }}" data-refresh="{{ refresh_in }}">
+            <div class="practice-line">
+              <strong>{{ icon('key', 16) }} Practice code</strong>
+              <span class="clock" role="timer">{{ icon('clock', 15) }} <span data-tick>Next in {{ refresh_in }}s</span></span>
+            </div>
+            <div class="practice-line">
+              <output id="practice-code" aria-label="Current practice code">{{ practice_code }}</output>
+              <button type="button" class="secondary" data-use-code hidden>Use code</button>
+            </div>
+            <small role="status" data-code-status{% if practice_code %} hidden{% endif %}>Code already used. The next one will appear automatically.</small>
+            <noscript><a href="{{ url_for('auth.otp') }}">Refresh the code</a> and type it below.</noscript>
+          </section>
+          <script src="{{ url_for('static', filename='practice-code.js') }}" defer></script>
+        {% endif %}
         <form method="post" class="stack">
           {{ csrf() }}
           {% if mode=="login" %}
@@ -85,10 +106,14 @@
                                                                      name="code"
                                                                      placeholder="000000"
                                                                      required
-                                                                     {% if mode=='otp' %}autofocus{% endif %}></label>{% endif %}
+                                                                     {% if mode=='otp' and not show_code %}autofocus{% endif %}></label>{% endif %}
           <button class="primary">{{{'login':'Continue','otp':'Verify & sign in','activate':'Check invitation','enrol':'Activate account'}[mode]}}{{ icon('arrow', 18) }}</button>
         </form>
-        {% if demo and mode in ["login","otp"] %}<div class="notice">{{ icon('info', 19) }}<div><strong>Classroom demo</strong><small>Use the practice details in the server window. A new code appears every 30 seconds.</small></div></div>{% endif %}
+        {% if config.CODESPACES_DEMO and mode == 'login' %}
+          <div class="notice">{{ icon('info', 19) }}<div><strong>Classroom demo</strong><small>For sample accounts, the six-digit code appears on the next screen and refreshes every 30 seconds.</small></div></div>
+        {% elif demo and not config.CODESPACES_DEMO and mode in ["login","otp"] %}
+          <div class="notice">{{ icon('info', 19) }}<div><strong>Classroom demo</strong><small>Use the practice details in the server window. A new code appears every 30 seconds.</small></div></div>
+        {% endif %}
         <p class="centred small">{% if mode=="login" %}Have an invitation? <a href="{{ url_for('auth.activate') }}">Activate account</a>{% else %}<a href="{{ url_for('auth.login') }}">Back to sign in</a>{% endif %}</p>
       </div>
     </section>

@@ -288,6 +288,51 @@ label {
   letter-spacing: 9px;
   text-align: center;
 }
+.practice-card {
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  background: var(--light);
+  border: 1px solid #bde3d6;
+  border-radius: 12px;
+  color: var(--green);
+  font-size: 14px;
+}
+.practice-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.practice-card .clock {
+  color: var(--green);
+  display: flex;
+}
+.practice-card [hidden] {
+  display: none;
+}
+.practice-line strong svg {
+  margin-right: 4px;
+}
+.practice-line + .practice-line:not(:has(output:empty)) {
+  margin-top: 12px;
+}
+#practice-code {
+  font-size: clamp(22px, 6vw, 30px);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+.practice-card button {
+  color: var(--green);
+  padding-inline: 14px;
+}
+.practice-card ~ form .primary:disabled {
+  background: var(--muted);
+  cursor: wait;
+}
 .signin {
   display: grid;
   grid-template-columns: 1fr 1.08fr;
