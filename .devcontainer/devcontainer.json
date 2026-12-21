@@ -1,0 +1,34 @@
+{
+  "name": "ExamVault • CYC-205 practice",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+  "remoteUser": "vscode",
+  "postCreateCommand": "bash demo setup",
+  "waitFor": "postCreateCommand",
+  "postStartCommand": "bash demo start",
+  "postAttachCommand": {
+    "ExamVault": "bash demo"
+  },
+  "forwardPorts": [
+    8443
+  ],
+  "portsAttributes": {
+    "8443": {
+      "label": "ExamVault",
+      "protocol": "https",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "CODESPACES.md"
+      ]
+    },
+    "vscode": {
+      "settings": {
+        "remote.autoForwardPorts": true,
+        "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python"
+      }
+    }
+  }
+}

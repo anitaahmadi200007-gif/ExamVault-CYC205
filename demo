@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Start the private Codespaces practice service or reopen its sign-in panel.
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+if [[ "${1:-}" == setup || ! -x .venv/bin/python ]]; then
+    python3 -m venv .venv
+    .venv/bin/python -m pip install --disable-pip-version-check -q -r requirements.txt
+fi
+if [[ "${1:-}" == setup ]]; then exit 0; fi
+exec .venv/bin/python .devcontainer/practice.py "${1:-panel}"
